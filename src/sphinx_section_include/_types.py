@@ -23,8 +23,6 @@ def is_string_tuple(value: object, /) -> TypeGuard[tuple[str, ...]]:
     return _is_tuple(value) and all(isinstance(item, str) for item in value)
 
 
-def is_heading_paths(
-    value: object, /
-) -> TypeGuard[tuple[tuple[str, ...], ...]]:
+def is_heading_paths(value: object, /) -> TypeGuard[list[list[str]]]:
     """Identify the parsed list of excluded heading paths."""
-    return _is_tuple(value) and all(is_string_tuple(item) for item in value)
+    return is_list(value) and all(is_string_list(item) for item in value)
