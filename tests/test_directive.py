@@ -476,7 +476,7 @@ def test_builder_without_document_uris(
         target=app.builder, name="get_relative_uri", value=no_uri
     )
     tree = app.env.get_doctree(docname="overview")
-    resolve_included_references(app=app, doctree=tree, docname="overview")
+    resolve_included_references(app, tree, "overview")
     assert "Outside" in tree.astext()
     assert not any(
         node.get(key="section_include_origin")
