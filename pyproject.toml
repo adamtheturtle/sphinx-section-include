@@ -315,7 +315,6 @@ ignore_names = [
     "autoclass_content",
     "autodoc_member_order",
     # Sphinx and BeautifulSoup attributes read by their respective frameworks.
-    "coverage_modules",
     "exclude_patterns",
     "extensions",
     "final_argument_whitespace",
