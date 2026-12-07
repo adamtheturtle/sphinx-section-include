@@ -20,7 +20,6 @@ from sphinx_section_include._types import (
     is_heading_paths,
     is_list,
     is_string_list,
-    is_string_tuple,
 )
 from sphinx_section_include.reader import read_document, resolve_source
 from sphinx_section_include.sections import copy_section, select_section
@@ -211,22 +210,22 @@ def resolve_included_references(
             reference["refuri"] = parsed._replace(path=path).geturl()
 
 
-def _heading_path(argument: str | None, /) -> tuple[str, ...]:
+def _heading_path(argument: str | None, /) -> list[str]:
     """Read one literal heading component per physical option line."""
     value = argument if argument is not None else ""
     if not bool(value.strip()):
         message = "Section path option must not be empty"
         raise ValueError(message)
-    return tuple(line.strip() for line in value.strip().splitlines())
+    return [line.strip() for line in value.strip().splitlines()]
 
 
-def _excluded_paths(argument: str | None, /) -> tuple[tuple[str, ...], ...]:
+def _excluded_paths(argument: str | None, /) -> list[list[str]]:
     """Read one JSON array per excluded heading path."""
     value = argument if argument is not None else ""
     if not bool(value.strip()):
         message = "Section path option must not be empty"
         raise ValueError(message)
-    paths: list[tuple[str, ...]] = []
+    paths: list[list[str]] = []
     for line in value.strip().splitlines():
         decoded: object = json.loads(s=line)
         if is_list(decoded):
@@ -249,8 +248,8 @@ def _excluded_paths(argument: str | None, /) -> tuple[tuple[str, ...], ...]:
         if not bool(path):
             message = "Excluded section paths must not be empty"
             raise ValueError(message)
-        paths.append(tuple(path))
-    return tuple(paths)
+        paths.append(path)
+    return paths
 
 
 def _is_heading_style(
@@ -304,17 +303,20 @@ class IncludeSection(SphinxDirective):
             heading_path: object = self.options.get("section-path")
             label: object = self.options.get("section-label")
             assert title is None or isinstance(title, str)
-            assert heading_path is None or is_string_tuple(heading_path)
+            assert heading_path is None or is_string_list(heading_path)
             assert label is None or isinstance(label, str)
             selected = select_section(
-                document=document, title=title, path=heading_path, label=label
+                document=document,
+                title=title,
+                path=None if heading_path is None else tuple(heading_path),
+                label=label,
             )
             excluded_titles: object = self.options.get("exclude-sections", "")
             excluded_labels: object = self.options.get(
                 "exclude-section-labels", ""
             )
             excluded_paths: object = self.options.get(
-                "exclude-section-paths", ()
+                "exclude-section-paths", []
             )
             heading_style: object = self.options.get(
                 "heading-style", "section"
@@ -335,7 +337,7 @@ class IncludeSection(SphinxDirective):
                     if bool(label.strip())
                 )
                 + tuple(
-                    select_section(document=selected, path=path)
+                    select_section(document=selected, path=tuple(path))
                     for path in excluded_paths
                 )
             )
