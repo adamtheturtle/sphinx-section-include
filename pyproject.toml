@@ -443,11 +443,6 @@ private_only = true
 per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
-# Existing callable contracts retained during the KW003 rollout.
-ignore_definitions = [
-    "src.sphinx_section_include.directive.resolve_included_references",
-    "src.sphinx_section_include.setup",
-]
 # Path methods are positional-only on Python 3.12; dirname is on 3.15.
 ignore_names = [
     # ContextVar requires a positional name on supported Python versions.

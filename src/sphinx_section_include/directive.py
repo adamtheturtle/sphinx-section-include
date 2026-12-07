@@ -176,7 +176,7 @@ def _prepare_image(
 
 
 def resolve_included_references(
-    app: Sphinx, doctree: nodes.document, docname: str
+    app: Sphinx, doctree: nodes.document, docname: str, /
 ) -> None:
     """Resolve source links using the active builder's URI conventions."""
     for reference in doctree.findall(condition=nodes.reference):
