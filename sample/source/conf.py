@@ -5,3 +5,7 @@
 
 extensions = ["sphinx_section_include"]
 project = "Section inclusion example"
+
+extensions = [*extensions, "sphinx.ext.coverage"]
+
+coverage_modules = ["sphinx_section_include"]
