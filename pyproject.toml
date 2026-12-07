@@ -52,6 +52,7 @@ dev = [
     "doc8==2.0.0",
     "doc8-inline-markup==2026.11.18.3",
     "doccmd==2026.9.16.1",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
@@ -464,4 +465,22 @@ ignore_names = [
     "pathlib.PurePath.relative_to",
     "pathlib.PurePath.is_relative_to",
     "posixpath.dirname",
+]
+
+[tool.importlinter]
+root_package = "sphinx_section_include"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+id = "sections-without-sphinx"
+name = "Section tree processing stays independent of Sphinx directives and build state"
+type = "forbidden"
+source_modules = [
+    "sphinx_section_include.sections",
+]
+forbidden_modules = [
+    "sphinx",
+    "sphinx_section_include.directive",
+    "sphinx_section_include.reader",
+    "sphinx_section_include.validation",
 ]
