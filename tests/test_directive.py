@@ -458,7 +458,10 @@ class LinklessHTMLBuilder(StandaloneHTMLBuilder):
 
     @override
     def get_relative_uri(
-        self, from_: str, to: str, typ: str | None = None
+        self,
+        from_: str,
+        to: str,
+        typ: str | None = None,  # noqa: NOD001 - Sphinx builder signature
     ) -> str:
         """Resolve links only while the builder provides document URIs."""
         if not self.links_available:
