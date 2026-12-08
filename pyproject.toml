@@ -502,3 +502,10 @@ forbidden_modules = [
     "sphinx_section_include.reader",
     "sphinx_section_include.validation",
 ]
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
+]
