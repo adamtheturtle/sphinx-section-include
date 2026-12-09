@@ -226,6 +226,10 @@ Inspect the nodes without mutating them.
 Raise ``ValueError`` to reject an excerpt with a normal directive diagnostic and source location.
 The library supplies no default content rule.
 
+Pass ``resolve_only_with=app.tags`` to apply Sphinx's ``only`` conditions to each copied excerpt before the callback and target registration.
+Use this when the callback needs to check what the reader will see, such as whether an excerpt will be empty.
+The source document and excerpts outside the scope keep Sphinx's usual rendering behavior.
+
 Validation runs for every include within the selected Sphinx environment and context lifetime, even when includes reuse one prepared source.
 Nested scopes replace their environment's outer validator and restore it after success or failure.
 Other environments and includes outside the scope are unaffected.

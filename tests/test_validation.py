@@ -25,6 +25,8 @@ def _write_project(*, root: Path, composition: str) -> None:
         ),
         "manual.rst": (
             "Manual\n======\n\nEntry\n-----\n\nPublic content.\n\n"
+            ".. only:: builder_html\n\n   HTML content.\n\n"
+            ".. only:: internal_notes\n\n   Hidden content.\n\n"
             "Secret\n~~~~~~\n\nExcluded content.\n"
         ),
         "overview.rst": "Overview\n========\n\n" + composition,
@@ -69,11 +71,13 @@ def _other_environment(
 
 
 @pytest.mark.parametrize(argnames="buildername", argvalues=["html", "text"])
+@pytest.mark.parametrize(argnames="resolve_only", argvalues=[False, True])
 def test_validation_sees_each_copied_selection(
     *,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
     buildername: str,
+    resolve_only: bool,
 ) -> None:
     """Validate after exclusions and heading conversion, including
     reuse.
@@ -101,6 +105,10 @@ def test_validation_sees_each_copied_selection(
         text = "\n".join(node.astext() for node in content)
         assert "Public content." in text
         assert "Excluded content." not in text
+        assert ("Hidden content." in text) == (not resolve_only)
+        assert ("HTML content." in text) == (
+            not resolve_only or buildername == "html"
+        )
         assert content[0]["ids"] == ["entry"]
         copies.append(content[0])
 
@@ -116,7 +124,11 @@ def test_validation_sees_each_copied_selection(
             """
             with (
                 section_source(directive=self, source="manual.rst"),
-                validate_sections(directive=self, validate=validate),
+                validate_sections(
+                    directive=self,
+                    validate=validate,
+                    resolve_only_with=app.tags if resolve_only else None,
+                ),
             ):
                 return [_include(directive=self)]
 
@@ -135,6 +147,8 @@ def test_validation_sees_each_copied_selection(
     assert (
         "Excluded content." in app.env.get_doctree(docname="overview").astext()
     )
+    overview = app.env.get_doctree(docname="overview").astext()
+    assert overview.count("Hidden content.") == (1 if resolve_only else 3)
     assert app.warning.getvalue() == ""
 
 

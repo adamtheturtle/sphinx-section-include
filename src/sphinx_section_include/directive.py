@@ -347,10 +347,9 @@ class IncludeSection(SphinxDirective):
                 exclude_sections=excluded,
                 heading_style=heading_style,
             )
-            validate_content(directive=self, content=content)
             return _prepare_nodes(
                 directive=self,
-                content=content,
+                content=validate_content(directive=self, content=content),
                 source_docname=path.relative_to(
                     Path(self.env.srcdir).resolve()
                 )
