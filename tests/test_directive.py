@@ -11,6 +11,8 @@ from typing import Literal, override
 import pytest
 from bs4 import BeautifulSoup
 from docutils import nodes
+from sphinx.application import Sphinx
+from sphinx.builders.html import StandaloneHTMLBuilder
 from sphinx.errors import NoUri
 from sphinx.testing.util import SphinxTestApp
 from sphinx.util.docutils import SphinxDirective
@@ -448,11 +450,34 @@ def test_external_resources_and_cross_references(
     assert app.warning.getvalue() == ""
 
 
+class LinklessHTMLBuilder(StandaloneHTMLBuilder):
+    """Provide an HTML reader without usable document links when requested."""
+
+    name = "linkless-html"
+    links_available: bool = True
+
+    @override
+    def get_relative_uri(
+        self,
+        from_: str,
+        to: str,
+        typ: str | None = None,  # noqa: NOD001 - Sphinx builder signature
+    ) -> str:
+        """Resolve links only while the builder provides document URIs."""
+        if not self.links_available:
+            raise NoUri(from_, to)
+        return super().get_relative_uri(from_=from_, to=to, typ=typ)
+
+
+def setup(app: Sphinx, /) -> None:
+    """Register the test builder through Sphinx's extension interface."""
+    app.add_builder(builder=LinklessHTMLBuilder)
+
+
 def test_builder_without_document_uris(
     *,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A builder without document links keeps the readable reference
     content.
@@ -465,16 +490,17 @@ def test_builder_without_document_uris(
             "   :section-label: configuration\n"
         ),
     )
-    app = make_app(srcdir=source, exception_on_warning=True)
-    app.build()
-
-    def no_uri(*, from_: str, to: str) -> str:
-        """Represent a builder that cannot link to another document."""
-        raise NoUri(from_, to)
-
-    monkeypatch.setattr(
-        target=app.builder, name="get_relative_uri", value=no_uri
+    app = make_app(
+        srcdir=source,
+        buildername="linkless-html",
+        confoverrides={
+            "extensions": ["sphinx_section_include", "tests.test_directive"]
+        },
+        exception_on_warning=True,
     )
+    app.build()
+    assert isinstance(app.builder, LinklessHTMLBuilder)
+    app.builder.links_available = False
     tree = app.env.get_doctree(docname="overview")
     resolve_included_references(app, tree, "overview")
     assert "Outside" in tree.astext()
