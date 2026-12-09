@@ -469,9 +469,9 @@ class LinklessHTMLBuilder(StandaloneHTMLBuilder):
         return super().get_relative_uri(from_=from_, to=to, typ=typ)
 
 
-def setup(app: Sphinx) -> None:
+def setup(app: Sphinx, /) -> None:
     """Register the test builder through Sphinx's extension interface."""
-    app.add_builder(LinklessHTMLBuilder)
+    app.add_builder(builder=LinklessHTMLBuilder)
 
 
 def test_builder_without_document_uris(
@@ -502,7 +502,7 @@ def test_builder_without_document_uris(
     assert isinstance(app.builder, LinklessHTMLBuilder)
     app.builder.links_available = False
     tree = app.env.get_doctree(docname="overview")
-    resolve_included_references(app=app, doctree=tree, docname="overview")
+    resolve_included_references(app, tree, "overview")
     assert "Outside" in tree.astext()
     assert not any(
         node.get(key="section_include_origin")

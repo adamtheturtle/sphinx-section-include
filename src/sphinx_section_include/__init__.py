@@ -35,7 +35,7 @@ __all__ = [
 __version__: str = version(distribution_name="sphinx-section-include")
 
 
-def setup(app: Sphinx) -> ExtensionMetadata:
+def setup(app: Sphinx, /) -> ExtensionMetadata:
     """Register the directive and builder-independent reference
     handling.
     """

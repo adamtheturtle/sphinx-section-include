@@ -52,19 +52,21 @@ dev = [
     "doc8==2.0.0",
     "doc8-inline-markup==2026.11.18.3",
     "doccmd==2026.9.16.1",
+    "import-linter==2.17",
     "interrogate==1.7.0",
     "mypy==2.4.1",
     "mypy-pytest-parametrize==2026.10.5.1",
     "mypy-strict-kwargs==2026.10.19",
     "myst-parser==5.2.0",
     "no-defaults==2026.9.1",
-    "no-tuple-returns==2026.12.6",
+    "no-tuple-returns==2026.12.7",
     "patch-linter==1.0.0",
-    "prek==0.5.12",
+    "prek==0.6.0",
+    "pydoclint==0.12.0",
     "pydocstringformatter==1.0.0",
     "pylint[spelling]==4.1.5",
-    "pyproject-fmt==2.31.3",
-    "pyrefly==1.5.1",
+    "pyproject-fmt==2.31.4",
+    "pyrefly==1.5.2",
     "pyright==1.1.414",
     "pyroma==5.0.1",
     "pytest==9.2.0",
@@ -78,15 +80,16 @@ dev = [
     "shfmt-py==4.2.0",
     "snapper-fmt==0.11.10",
     "sphinx-lint==1.0.2",
-    "strict-kwargs==2026.11.14",
+    "strict-kwargs==2026.12.7.post4",
     "towncrier==26.9.0",
-    "ty==0.0.115",
+    "ty==1.2.0",
     "types-docutils==0.23.0.20261122",
     "vale==3.29.0.0",
     "vulture==2.16",
     "yamlfix==1.19.1",
     "zizmor==1.33.1",
 ]
+format-dedent = [ "format-dedent==0.2.0" ]
 release = [ "check-wheel-contents==0.6.3", "towncrier==26.9.0" ]
 
 [tool.setuptools]
@@ -103,6 +106,11 @@ zip-safe = false
 #
 # Code to match this is in ``conf.py``.
 version_scheme = "post-release"
+
+[tool.uv]
+# Remove this source override when the fix ships on PyPI.
+# https://github.com/15r10nk/format-dedent/issues/6
+sources.format-dedent = { git = "https://github.com/adamtheturtle/format-dedent.git", rev = "3cb0f30cf028725f32b8dcd11151e69f997f108e" }
 
 [tool.ruff]
 line-length = 79
@@ -255,6 +263,15 @@ SPELLING.spelling-private-dict-file = "spelling_private_dict.txt"
 # Tells whether to store unknown words to indicated private dictionary in
 # --spelling-private-dict-file option instead of raising a message.
 SPELLING.spelling-store-unknown-words = "no"
+
+[tool.pydoclint]
+arg-type-hints-in-docstring = false
+check-return-types = false
+check-style-mismatch = true
+check-yield-types = false
+include-stub-files = true
+should-declare-assert-error-if-assert-statement-exists = true
+style = "google"
 
 [tool.interrogate]
 fail-under = 100
@@ -445,6 +462,7 @@ private_only = true
 per_file_enforcement."tests/**" = "all"
 
 [tool.strict_kwargs]
+select = [ "ALL" ]
 # Path methods are positional-only on Python 3.12; dirname is on 3.15.
 ignore_names = [
     # ContextVar requires a positional name on supported Python versions.
@@ -465,4 +483,29 @@ ignore_names = [
     "pathlib.PurePath.relative_to",
     "pathlib.PurePath.is_relative_to",
     "posixpath.dirname",
+]
+
+[tool.importlinter]
+root_package = "sphinx_section_include"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+id = "sections-without-sphinx"
+name = "Section tree processing stays independent of Sphinx directives and build state"
+type = "forbidden"
+source_modules = [
+    "sphinx_section_include.sections",
+]
+forbidden_modules = [
+    "sphinx",
+    "sphinx_section_include.directive",
+    "sphinx_section_include.reader",
+    "sphinx_section_include.validation",
+]
+
+[tool.fixit]
+disable = [ "fixit.rules" ]
+enable = [
+    "fixit.rules:NoNamedTuple",
+    "fixit.rules.extra:ExplicitFrozenDataclass",
 ]
