@@ -134,26 +134,20 @@ Ordinary Sphinx source parsing is unaffected.
 
    """Apply a local presentation rule to section sources."""
 
-   from typing import TypeGuard
-
    from docutils import nodes
    from sphinx.util.docutils import SphinxDirective
+   from trycast import checkcast
 
    from sphinx_section_include import prepare_sources, section_source
 
    __all__ = ["render_prepared"]
 
 
-   def is_class_list(value: object, /) -> TypeGuard[list[object]]:
-       """Recognize the list Docutils stores for CSS classes."""
-       return isinstance(value, list)
-
-
    def prepare_document(document: nodes.document, /) -> None:
        """Mark code examples using this consumer's presentation rule."""
        for example in document.findall(condition=nodes.literal_block):
-           classes: object = example["classes"]
-           assert is_class_list(classes)
+           raw_classes: object = example["classes"]
+           classes = checkcast(list[str], raw_classes)
            if "prepared-example" not in classes:
                classes.append("prepared-example")
 

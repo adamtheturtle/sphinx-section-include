@@ -22,8 +22,7 @@ from docutils.utils import new_document
 from sphinx.environment import BuildEnvironment
 from sphinx.transforms import DefaultSubstitutions
 from sphinx.util.docutils import LoggingReporter, SphinxDirective
-
-from sphinx_section_include._types import is_string_tuple
+from trycast import checkcast
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -171,8 +170,10 @@ def read_document(
     path = resolve_source(directive=directive, source=source)
     root = Path(directive.env.srcdir).resolve()
     parent = directive.state.document
-    ancestors: object = parent.attributes.get("_section_include_sources", ())
-    assert is_string_tuple(ancestors)
+    raw_ancestors: object = parent.attributes.get(
+        "_section_include_sources", ()
+    )
+    ancestors = checkcast(tuple[str, ...], raw_ancestors)
     if str(object=path) in ancestors:
         message = f"Circular section include involving {path.name!r}"
         raise ValueError(message)
@@ -212,10 +213,10 @@ def read_document(
     env.note_dependency(filename=path)
     env.current_document = context
     try:
-        prolog: object = directive.config["rst_prolog"]
-        epilog: object = directive.config["rst_epilog"]
-        assert prolog is None or isinstance(prolog, str)
-        assert epilog is None or isinstance(epilog, str)
+        raw_prolog: object = directive.config["rst_prolog"]
+        prolog = checkcast(str | None, raw_prolog)
+        raw_epilog: object = directive.config["rst_epilog"]
+        epilog = checkcast(str | None, raw_epilog)
         text = "\n\n".join(
             part
             for part in (
