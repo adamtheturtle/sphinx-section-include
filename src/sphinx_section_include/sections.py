@@ -4,6 +4,7 @@ from typing import Literal
 
 from docutils import nodes
 from docutils.parsers.rst import directives
+from trycast import checkcast
 from unopt import unwrap
 
 
@@ -124,8 +125,7 @@ def _rubric_headings(*, content: list[nodes.Node]) -> list[nodes.Node]:
     container = nodes.container()
     container.extend(item=content)
     for section in list(container.findall(condition=nodes.section)):
-        title = section[0]
-        assert isinstance(title, nodes.title)
+        title = checkcast(nodes.title, section[0])
         rubric = nodes.rubric(
             title.rawsource,
             "",

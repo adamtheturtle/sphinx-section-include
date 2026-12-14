@@ -5,7 +5,7 @@ import posixpath
 from collections.abc import Callable
 from functools import partial
 from pathlib import Path
-from typing import ClassVar, Literal, TypeGuard, override
+from typing import ClassVar, Literal, override
 from urllib.parse import urlsplit
 
 from docutils import nodes
@@ -15,11 +15,10 @@ from sphinx.application import Sphinx
 from sphinx.errors import NoUri
 from sphinx.util import docname_join
 from sphinx.util.docutils import SphinxDirective
+from trycast import checkcast
 
 from sphinx_section_include._types import (
-    is_heading_paths,
     is_list,
-    is_string_list,
 )
 from sphinx_section_include.reader import read_document, resolve_source
 from sphinx_section_include.sections import copy_section, select_section
@@ -42,10 +41,10 @@ def _prepare_nodes(
     prefix = f"section-include-{document_id}-{serial}-"
     elements: list[tuple[nodes.Element, list[str], list[str]]] = []
     for element in container.findall(condition=nodes.Element):
-        ids: object = element["ids"]
-        element_names: object = element["names"]
-        assert is_string_list(ids)
-        assert is_string_list(element_names)
+        raw_ids: object = element["ids"]
+        ids = checkcast(list[str], raw_ids)
+        raw_element_names: object = element["names"]
+        element_names = checkcast(list[str], raw_element_names)
         elements.append((element, ids, element_names))
     identities = {
         identity: prefix + identity
@@ -100,8 +99,8 @@ def _prepare_cross_reference(
             "ref",
             "doc",
         }:
-            target: object = reference["reftarget"]
-            assert isinstance(target, str)
+            raw_target: object = reference["reftarget"]
+            target = checkcast(str, raw_target)
             if reference_type == "ref" and target in names:
                 reference["reftarget"] = names[target]
             elif reference_type == "doc":
@@ -129,8 +128,8 @@ def _prepare_reference(
 ) -> None:
     """Distinguish anchors inside the excerpt from links to its source."""
     if "refid" in reference:
-        target: object = reference["refid"]
-        assert isinstance(target, str)
+        raw_target: object = reference["refid"]
+        target = checkcast(str, raw_target)
         if target in identities:
             reference["refid"] = identities[target]
         else:
@@ -140,8 +139,8 @@ def _prepare_reference(
             )
             reference["section_include_anchor"] = target
     elif "refuri" in reference:
-        uri: object = reference["refuri"]
-        assert isinstance(uri, str)
+        raw_uri: object = reference["refuri"]
+        uri = checkcast(str, raw_uri)
         if _is_relative_uri(uri=uri):
             _ = reference.setdefault(
                 key="section_include_origin", failobj=source_docname
@@ -157,8 +156,8 @@ def _prepare_image(
     """Resolve local image paths before the caller collects image
     assets.
     """
-    uri: object = image["uri"]
-    assert isinstance(uri, str)
+    raw_uri: object = image["uri"]
+    uri = checkcast(str, raw_uri)
     if not _is_relative_uri(uri=uri):
         return
     origin = Path(
@@ -182,7 +181,7 @@ def resolve_included_references(
         origin: object = reference.get(key="section_include_origin")
         if origin is None:
             continue
-        assert isinstance(origin, str)
+        origin = checkcast(str, origin)
         try:
             base = app.builder.get_relative_uri(from_=docname, to=origin)
         except NoUri:
@@ -190,13 +189,13 @@ def resolve_included_references(
             continue
         anchor: object = reference.get(key="section_include_anchor")
         if anchor is not None:
-            assert isinstance(anchor, str)
+            anchor = checkcast(str, anchor)
             reference["refuri"] = base + "#" + anchor
         else:
             # Keep paths relative to the original rendered document.
 
-            uri: object = reference["refuri"]
-            assert isinstance(uri, str)
+            raw_uri: object = reference["refuri"]
+            uri = checkcast(str, raw_uri)
             parsed = urlsplit(url=uri)
             path = (
                 posixpath.normpath(
@@ -252,13 +251,6 @@ def _excluded_paths(argument: str | None, /) -> list[list[str]]:
     return paths
 
 
-def _is_heading_style(
-    value: object, /
-) -> TypeGuard[Literal["section", "rubric"]]:
-    """Identify a heading style accepted by the directive."""
-    return isinstance(value, str) and value in {"section", "rubric"}
-
-
 class IncludeSection(SphinxDirective):
     """Include one exact section while preserving its document
     structure.
@@ -299,32 +291,36 @@ class IncludeSection(SphinxDirective):
         try:
             path = resolve_source(directive=self, source=self.arguments[0])
             document = read_document(directive=self, source=self.arguments[0])
-            title: object = self.options.get("section")
-            heading_path: object = self.options.get("section-path")
-            label: object = self.options.get("section-label")
-            assert title is None or isinstance(title, str)
-            assert heading_path is None or is_string_list(heading_path)
-            assert label is None or isinstance(label, str)
+            title = checkcast(str | None, self.options.get("section"))
+            heading_path = checkcast(
+                list[str] | None, self.options.get("section-path")
+            )
+            label = checkcast(str | None, self.options.get("section-label"))
             selected = select_section(
                 document=document,
                 title=title,
                 path=None if heading_path is None else tuple(heading_path),
                 label=label,
             )
-            excluded_titles: object = self.options.get("exclude-sections", "")
-            excluded_labels: object = self.options.get(
+            raw_excluded_titles: object = self.options.get(
+                "exclude-sections", ""
+            )
+            excluded_titles = checkcast(str, raw_excluded_titles)
+            raw_excluded_labels: object = self.options.get(
                 "exclude-section-labels", ""
             )
-            excluded_paths: object = self.options.get(
+            excluded_labels = checkcast(str, raw_excluded_labels)
+            raw_excluded_paths: object = self.options.get(
                 "exclude-section-paths", []
             )
-            heading_style: object = self.options.get(
+            excluded_paths = checkcast(list[list[str]], raw_excluded_paths)
+            raw_heading_style: object = self.options.get(
                 "heading-style", "section"
             )
-            assert isinstance(excluded_titles, str)
-            assert isinstance(excluded_labels, str)
-            assert is_heading_paths(excluded_paths)
-            assert _is_heading_style(heading_style)
+            heading_style = checkcast(
+                Literal["section", "rubric"],
+                raw_heading_style,
+            )
             excluded = (
                 tuple(
                     select_section(document=selected, title=title.strip())

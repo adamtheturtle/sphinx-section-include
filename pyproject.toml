@@ -37,6 +37,7 @@ dynamic = [
 dependencies = [
     "docutils>=0.21.2",
     "sphinx>=9.1.1,<10",
+    "trycast>=2.0.0",
     "unopt>=0.3.0",
 ]
 urls.Issues = "https://github.com/adamtheturtle/sphinx-section-include/issues"
@@ -82,6 +83,7 @@ dev = [
     "sphinx-lint==1.1.0",
     "strict-kwargs==2026.12.7.post4",
     "towncrier==26.9.0",
+    "trycast==2.0.0",
     "ty==1.4.0",
     "types-docutils==0.23.0.20261122",
     "unopt==0.3.0",
@@ -134,8 +136,6 @@ lint.ignore = [
     # Ignore 'too-many-*' errors as they seem to get in the way more than
     # helping.
     "PLR0913",
-    # Allow 'assert' as we use it for tests.
-    "S101",
 ]
 lint.explicit-preview-rules = true
 lint.per-file-ignores."doccmd_*.py" = [
@@ -143,6 +143,7 @@ lint.per-file-ignores."doccmd_*.py" = [
     # formatting but docstrings in docs may not match this style.
     "D200",
 ]
+lint.per-file-ignores."tests/*.py" = [ "S101" ]
 # The wheel smoke test invokes uv and Python with controlled arguments.
 lint.per-file-ignores."tests/wheel_smoke.py" = [ "S603", "S607", "T201" ]
 # Do not automatically remove commented out code.

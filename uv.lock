@@ -1939,6 +1939,7 @@ source = { editable = "." }
 dependencies = [
     { name = "docutils" },
     { name = "sphinx" },
+    { name = "trycast" },
     { name = "unopt" },
 ]
 
@@ -1979,6 +1980,7 @@ dev = [
     { name = "sphinx-lint" },
     { name = "strict-kwargs" },
     { name = "towncrier" },
+    { name = "trycast" },
     { name = "ty" },
     { name = "types-docutils" },
     { name = "unopt" },
@@ -1999,6 +2001,7 @@ release = [
 requires-dist = [
     { name = "docutils", specifier = ">=0.21.2" },
     { name = "sphinx", specifier = ">=9.1.1,<10" },
+    { name = "trycast", specifier = ">=2.0.0" },
     { name = "unopt", specifier = ">=0.3.0" },
 ]
 
@@ -2039,6 +2042,7 @@ dev = [
     { name = "sphinx-lint", specifier = "==1.1.0" },
     { name = "strict-kwargs", specifier = "==2026.12.7.post4" },
     { name = "towncrier", specifier = "==26.9.0" },
+    { name = "trycast", specifier = "==2.0.0" },
     { name = "ty", specifier = "==1.4.0" },
     { name = "types-docutils", specifier = "==0.23.0.20261122" },
     { name = "unopt", specifier = "==0.3.0" },
@@ -2245,6 +2249,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/bf/93/af436dfaa845cab5d96f0adbc1e4f3730532d37fa249e4eb796fb1d7fc82/trove_classifiers-2026.9.21.13.tar.gz", hash = "sha256:0a9ebc8d4e2f3e8a22848c5258033035bec17a3012ac3fea16dbaa764489eb71", size = 17085, upload-time = "2026-09-21T13:29:07.301Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/30/81/0da8afb52a71d0a4f2bd3152357b1a441e393b286374802b9d3addab4ab5/trove_classifiers-2026.9.21.13-py3-none-any.whl", hash = "sha256:8b1ff4f9c191b1040b71c37f1e445ab99732911e3cd91de52838453a854d7a17", size = 14232, upload-time = "2026-09-21T13:29:06.123Z" },
+]
+
+[[package]]
+name = "trycast"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/eb/a0/7acf19b26672d2c5b855da7fe243a3f8f0beffa38105a173cc91427e2a1d/trycast-2.0.0.tar.gz", hash = "sha256:9a2833490f6e71855b663a37bc013df956c97d2d08660dd27da706f2416fad9e", size = 24976, upload-time = "2026-10-21T01:20:25.209Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dc/d7/71dfe94fc933d25fa5cbcafb95ef8061ac7ee2e6418a09b5f5d0090f809e/trycast-2.0.0-py3-none-any.whl", hash = "sha256:55fcbffdf7fc47cd18212a856ddabbea6826eb424edd90ea29ef08c5937d2cf7", size = 18596, upload-time = "2026-10-21T01:20:26.314Z" },
 ]
 
 [[package]]
