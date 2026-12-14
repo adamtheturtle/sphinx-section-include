@@ -4,6 +4,7 @@ from typing import Literal
 
 from docutils import nodes
 from docutils.parsers.rst import directives
+from unopt import unwrap
 
 
 def find_sections(
@@ -39,7 +40,7 @@ def find_sections(
             for section in sections
             if name in section["names"] or name in section["ids"]
         ]
-    assert path is not None
+    path = unwrap(obj=path)
     if not bool(path) or any(
         not bool(component.strip()) for component in path
     ):
@@ -107,8 +108,7 @@ def copy_section(
     excluded = {id(node) for node in exclude_sections}
     for original, target in zip(originals, copies, strict=True):
         if id(original) in excluded:
-            assert target.parent is not None
-            _ = target.parent.remove(item=target)
+            _ = unwrap(obj=target.parent).remove(item=target)
     content: list[nodes.Node] = (
         [copied] if include_heading else copied.children[1:]
     )
