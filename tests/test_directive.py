@@ -6,7 +6,7 @@ import base64
 import textwrap
 from collections.abc import Callable
 from pathlib import Path
-from typing import Literal, override
+from typing import ClassVar, Literal, override
 
 import pytest
 from bs4 import BeautifulSoup
@@ -201,72 +201,71 @@ def test_include_preserves_content_and_links(
     assert any(path.endswith("manual/details.txt") for path in dependencies)
 
 
-def check_repeated_inclusion(
-    *,
-    make_app: Callable[..., SphinxTestApp],
-    tmp_path: Path,
-    parallel: int,
-    heading_style: Literal["section", "rubric"],
-) -> None:
-    """Serial and parallel readers retain separate excerpt anchors."""
-    directive = (
-        ".. include-section:: manual/source.rst\n   :section-label: co"
-        "nfiguration\n   :include-heading:\n"
-        f"   :heading-style: {heading_style}\n\n"
+class RepeatedInclusionCases:
+    """Check distinct anchors with each reader configuration."""
+
+    parallel: ClassVar[int]
+
+    @pytest.mark.parametrize(
+        argnames="heading_style", argvalues=["section", "rubric"]
     )
-    source = tmp_path / "source"
-    inclusion_count = 2
-    write_project(root=source, directive=directive * inclusion_count)
-    _ = (source / "second.rst").write_text(
-        data="Second page\n===========\n\n" + directive
-    )
-    index = source / "index.rst"
-    _ = index.write_text(data=index.read_text() + "   second\n")
-    app = make_app(srcdir=source, parallel=parallel, exception_on_warning=True)
-    app.build()
-    assert app.warning.getvalue() == ""
-    soup = BeautifulSoup(
-        markup=(Path(app.outdir) / "overview.html").read_text(),
-        features="html.parser",
-    )
-    ids = [node["id"] for node in soup.select(selector="[id]")]
-    assert len(ids) == len(set(ids))
-    assert (
-        len(soup.select(selector="[id$='-configuration']")) == inclusion_count
-    )
-    second = BeautifulSoup(
-        markup=(Path(app.outdir) / "second.html").read_text(),
-        features="html.parser",
-    )
-    first_ids = {
-        str(object=node["id"])
-        for node in soup.select(selector="[id^='section-include-']")
-    }
-    second_ids = {
-        str(object=node["id"])
-        for node in second.select(selector="[id^='section-include-']")
-    }
-    assert bool(first_ids)
-    assert bool(second_ids)
-    assert first_ids.isdisjoint(second_ids)
+    def test_repeated_inclusion_namespaces_targets(
+        self,
+        *,
+        make_app: Callable[..., SphinxTestApp],
+        tmp_path: Path,
+        heading_style: Literal["section", "rubric"],
+    ) -> None:
+        """Serial and parallel readers retain separate excerpt anchors."""
+        directive = (
+            ".. include-section:: manual/source.rst\n   :section-label: co"
+            "nfiguration\n   :include-heading:\n"
+            f"   :heading-style: {heading_style}\n\n"
+        )
+        source = tmp_path / "source"
+        inclusion_count = 2
+        write_project(root=source, directive=directive * inclusion_count)
+        _ = (source / "second.rst").write_text(
+            data="Second page\n===========\n\n" + directive
+        )
+        index = source / "index.rst"
+        _ = index.write_text(data=index.read_text() + "   second\n")
+        app = make_app(
+            srcdir=source, parallel=self.parallel, exception_on_warning=True
+        )
+        app.build()
+        assert app.warning.getvalue() == ""
+        soup = BeautifulSoup(
+            markup=(Path(app.outdir) / "overview.html").read_text(),
+            features="html.parser",
+        )
+        ids = [node["id"] for node in soup.select(selector="[id]")]
+        assert len(ids) == len(set(ids))
+        assert (
+            len(soup.select(selector="[id$='-configuration']"))
+            == inclusion_count
+        )
+        second = BeautifulSoup(
+            markup=(Path(app.outdir) / "second.html").read_text(),
+            features="html.parser",
+        )
+        first_ids = {
+            str(object=node["id"])
+            for node in soup.select(selector="[id^='section-include-']")
+        }
+        second_ids = {
+            str(object=node["id"])
+            for node in second.select(selector="[id^='section-include-']")
+        }
+        assert bool(first_ids)
+        assert bool(second_ids)
+        assert first_ids.isdisjoint(second_ids)
 
 
-@pytest.mark.parametrize(
-    argnames="heading_style", argvalues=["section", "rubric"]
-)
-def test_repeated_inclusion_namespaces_targets(
-    *,
-    make_app: Callable[..., SphinxTestApp],
-    tmp_path: Path,
-    heading_style: Literal["section", "rubric"],
-) -> None:
-    """Check distinct anchors with a serial reader."""
-    check_repeated_inclusion(
-        make_app=make_app,
-        tmp_path=tmp_path,
-        parallel=1,
-        heading_style=heading_style,
-    )
+class TestSerialReader(RepeatedInclusionCases):
+    """Read one document at a time."""
+
+    parallel = 1
 
 
 def test_exclusions_and_incremental_dependencies(
