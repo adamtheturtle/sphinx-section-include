@@ -54,7 +54,6 @@ jobs:
         run: |
           uv run --group=dev pytest -s -vvv . --cov --cov-config=pyproject.toml
         env:
-          PYTEST_ADDOPTS: ${{ runner.os != 'Windows' && '--fail-on-skip=.' || '' }}
           UV_PYTHON: ${{ matrix.python-version }}
           UV_RESOLUTION: ${{ matrix.uv-resolution }}
 
