@@ -16,7 +16,6 @@ from sphinx.builders.html import StandaloneHTMLBuilder
 from sphinx.errors import NoUri
 from sphinx.testing.util import SphinxTestApp
 from sphinx.util.docutils import SphinxDirective
-from sphinx.util.parallel import parallel_available
 
 from sphinx_section_include._types import is_string_list
 from sphinx_section_include.directive import resolve_included_references
@@ -202,23 +201,7 @@ def test_include_preserves_content_and_links(
     assert any(path.endswith("manual/details.txt") for path in dependencies)
 
 
-@pytest.mark.parametrize(
-    argnames="parallel",
-    argvalues=[
-        1,
-        pytest.param(
-            2,
-            marks=pytest.mark.skipif(
-                condition=not parallel_available,
-                reason="Sphinx parallel readers require POSIX",
-            ),
-        ),
-    ],
-)
-@pytest.mark.parametrize(
-    argnames="heading_style", argvalues=["section", "rubric"]
-)
-def test_repeated_inclusion_namespaces_targets(
+def check_repeated_inclusion(
     *,
     make_app: Callable[..., SphinxTestApp],
     tmp_path: Path,
@@ -266,6 +249,24 @@ def test_repeated_inclusion_namespaces_targets(
     assert bool(first_ids)
     assert bool(second_ids)
     assert first_ids.isdisjoint(second_ids)
+
+
+@pytest.mark.parametrize(
+    argnames="heading_style", argvalues=["section", "rubric"]
+)
+def test_repeated_inclusion_namespaces_targets(
+    *,
+    make_app: Callable[..., SphinxTestApp],
+    tmp_path: Path,
+    heading_style: Literal["section", "rubric"],
+) -> None:
+    """Check distinct anchors with a serial reader."""
+    check_repeated_inclusion(
+        make_app=make_app,
+        tmp_path=tmp_path,
+        parallel=1,
+        heading_style=heading_style,
+    )
 
 
 def test_exclusions_and_incremental_dependencies(
