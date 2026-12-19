@@ -149,6 +149,7 @@ hooks = [
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --command="mypy" --no-write-to-file --language=python',
     language = "python",
+    additional_dependencies = ["uv==0.14.0"],
     types_or = [
       "markdown",
       "rst"
@@ -188,6 +189,7 @@ hooks = [
     stages = ["pre-push"],
     entry = 'uv run --group=dev doccmd --no-write-to-file --example-workers 0 --language=python --command="pyright"',
     language = "python",
+    additional_dependencies = ["uv==0.14.0"],
     types_or = [
       "markdown",
       "rst"
@@ -339,6 +341,7 @@ hooks = [
     id = "format-dedent",
     priority = 159,
     name = "Format multiline strings with dedent",
+    # Install only the formatter so this hook can run without building the project.
     entry = "uv run --locked --isolated --python 3.14 --only-group format-dedent format-dedent --add-dedent --write --keyword-argument --line-length 79",
     language = "python",
     additional_dependencies = ["uv==0.14.0"],
@@ -556,7 +559,8 @@ hooks = [
     priority = 510,
     name = "Import Linter",
     entry = "uv run --locked --group=dev lint-imports --no-cache",
-    language = "system",
+    language = "python",
+    additional_dependencies = ["uv==0.14.0"],
     pass_filenames = false,
     always_run = true,
     stages = ["pre-push"],
@@ -588,6 +592,7 @@ hooks = [
     id = "fixit",
     priority = 510,
     name = "Check Python code with Fixit",
+    # Fixit requires Click <8.2. Its own lockfile keeps that cap out of dev.
     entry = "uv run --project .github/fixit --locked --isolated fixit lint src sample tests",
     language = "python",
     pass_filenames = false,
