@@ -310,7 +310,6 @@ ignore = [
     "sample",
     "sample/**",
     "spelling_private_dict.txt",
-    "styles/snapper/*.yml",
     "tests",
     "tests-pylintrc",
     "tests/**",

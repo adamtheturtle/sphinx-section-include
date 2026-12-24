@@ -118,8 +118,7 @@ src/*/_setuptools_scm_version.txt
 **/.DS_Store
 
 # Vale styles downloaded by ``vale sync``
-styles/*
-!styles/snapper/
+styles/
 
 .ruff_cache/
 .ty_cache/
